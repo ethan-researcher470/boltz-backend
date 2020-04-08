@@ -1,6 +1,7 @@
 import { Arguments } from 'yargs';
 import { address, ECPair, Transaction } from 'bitcoinjs-lib';
 import { Networks, constructClaimTransaction, detectSwap } from 'boltz-core';
+import BuilderComponents from '../BuilderComponents';
 import { getHexBuffer, stringify } from '../../Utils';
 
 export const command = 'claim <network> <preimage> <privateKey> <redeemScript> <rawTransaction> <destinationAddress>';
@@ -8,28 +9,13 @@ export const command = 'claim <network> <preimage> <privateKey> <redeemScript> <
 export const describe = 'claims reverse submarine or chain to chain swaps';
 
 export const builder = {
-  network: {
-    describe: 'network on which the coins should be claimed',
-    type: 'string',
-  },
+  network: BuilderComponents.network,
+  privateKey: BuilderComponents.privateKey,
+  redeemScript: BuilderComponents.redeemScript,
+  rawTransaction: BuilderComponents.rawTransaction,
+  destinationAddress: BuilderComponents.destinationAddress,
   preimage: {
     describe: 'preimage of the swap',
-    type: 'string',
-  },
-  privateKey: {
-    describe: 'private key of the claim key pair',
-    type: 'string',
-  },
-  redeemScript: {
-    describe: 'redeem script of the swap',
-    type: 'string',
-  },
-  rawTransaction: {
-    describe: 'raw lockup transaction',
-    type: 'string',
-  },
-  destinationAddress: {
-    describe: 'address to which the coins should be claimed',
     type: 'string',
   },
 };
@@ -53,7 +39,7 @@ export const handler = (argv: Arguments<any>) => {
     address.toOutputScript(argv.destinationAddress, network),
     2,
     true,
-  );
+  ).toHex();
 
-  console.log(stringify({ claimTransaction: claimTransaction.toHex() }));
+  console.log(stringify({ claimTransaction }));
 };
